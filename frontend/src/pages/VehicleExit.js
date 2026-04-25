@@ -52,6 +52,12 @@ function VehicleExit() {
     }
   };
 
+  const handlePaymentSuccess = () => {
+    setError('');
+    setMessage('Payment completed successfully.');
+    setPaymentDetails(null);
+  };
+
   if (loading) return <Spinner />;
 
   return (
@@ -106,6 +112,14 @@ function VehicleExit() {
               <p style={{ marginTop: '10px', fontSize: '0.9rem', color: '#666' }}>
                 UPI Payment QR Code for ₹{paymentDetails.amount}
               </p>
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ marginTop: '20px' }}
+                onClick={handlePaymentSuccess}
+              >
+                Payment Success
+              </button>
             </div>
           </div>
         )}

@@ -17,6 +17,14 @@ function MapView() {
 
   const googleMapsKey = process.env.REACT_APP_GOOGLE_MAPS_KEY;
   const { isLoaded, loadError } = useJsApiLoader({ googleMapsApiKey: googleMapsKey });
+  const mapCenter = userLocation || defaultCenter;
+  const osmBounds = {
+    west: mapCenter.lng - 0.05,
+    south: mapCenter.lat - 0.03,
+    east: mapCenter.lng + 0.05,
+    north: mapCenter.lat + 0.03,
+  };
+  const osmUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${osmBounds.west}%2C${osmBounds.south}%2C${osmBounds.east}%2C${osmBounds.north}&layer=mapnik&marker=${mapCenter.lat}%2C${mapCenter.lng}`;
 
   const handleGeoSuccess = useCallback((position) => {
     const newLocation = {
@@ -98,11 +106,7 @@ function MapView() {
     return <div className="alert">Google Maps failed to load. Check your API key and network connection.</div>;
   }
 
-  if (!googleMapsKey) {
-    return <div className="alert">Missing Google Maps API key. Set REACT_APP_GOOGLE_MAPS_KEY in .env.</div>;
-  }
-
-  if (!isLoaded) {
+  if (googleMapsKey && !isLoaded) {
     return <Spinner />;
   }
 
@@ -167,37 +171,52 @@ function MapView() {
       </div>
 
       <div className="map-wrapper">
-        <GoogleMap
-          mapContainerStyle={mapContainerStyle}
-          center={userLocation || defaultCenter}
-          zoom={13}
-        >
-          {userLocation && (
-            <Marker position={userLocation} label="You" />
-          )}
+        {googleMapsKey ? (
+          <GoogleMap
+            mapContainerStyle={mapContainerStyle}
+            center={userLocation || defaultCenter}
+            zoom={13}
+          >
+            {userLocation && <Marker position={userLocation} label="You" />}
 
-          {parkingList.map((spot) => (
-            <Marker
-              key={spot._id}
-              position={spot.location}
-              onClick={() => setSelectedSpot(spot)}
+            {parkingList.map((spot) => (
+              <Marker
+                key={spot._id}
+                position={spot.location}
+                onClick={() => setSelectedSpot(spot)}
+              />
+            ))}
+
+            {selectedSpot && (
+              <InfoWindow
+                position={selectedSpot.location}
+                onCloseClick={() => setSelectedSpot(null)}
+              >
+                <div>
+                  <h4>{selectedSpot.name}</h4>
+                  <p>{selectedSpot.address}</p>
+                  <p>Distance: {selectedSpot.distance} km</p>
+                  <p>Available: {selectedSpot.availableSlots}</p>
+                </div>
+              </InfoWindow>
+            )}
+          </GoogleMap>
+        ) : (
+          <div className="osm-fallback">
+            <div className="alert">
+              Google Maps API key is missing. Showing OpenStreetMap fallback.
+              To enable full Google Maps functionality, set <code>REACT_APP_GOOGLE_MAPS_KEY</code> in <code>frontend/.env</code> and restart the app.
+            </div>
+            <iframe
+              title="OpenStreetMap fallback"
+              src={osmUrl}
+              width="100%"
+              height="580"
+              style={{ border: 0 }}
+              loading="lazy"
             />
-          ))}
-
-          {selectedSpot && (
-            <InfoWindow
-              position={selectedSpot.location}
-              onCloseClick={() => setSelectedSpot(null)}
-            >
-              <div>
-                <h4>{selectedSpot.name}</h4>
-                <p>{selectedSpot.address}</p>
-                <p>Distance: {selectedSpot.distance} km</p>
-                <p>Available: {selectedSpot.availableSlots}</p>
-              </div>
-            </InfoWindow>
-          )}
-        </GoogleMap>
+          </div>
+        )}
       </div>
     </section>
   );

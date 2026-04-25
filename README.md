@@ -5,7 +5,7 @@ A beginner-friendly MERN stack project for finding nearby parking spots with sup
 ## Project structure
 
 - `backend/` — Node.js + Express + MongoDB + Socket.io
-- `frontend/` — React app with Axios, React Router, Mapbox map view, and JWT auth
+- `frontend/` — React app with Axios, React Router, Google Maps map view, and JWT auth
 
 ## Setup Instructions
 
@@ -21,10 +21,12 @@ A beginner-friendly MERN stack project for finding nearby parking spots with sup
 4. Start the server:
    ```powershell
    npm run dev
-   ```4. To load sample parking data:
+   ```
+5. To load sample parking data:
    ```powershell
    npm run seed
-   ```5. Defaults:
+   ```
+6. Defaults:
    - `PORT=5000`
    - `MONGO_URI` should point to your MongoDB cluster
    - `JWT_SECRET` should be a secure random string
@@ -32,7 +34,7 @@ A beginner-friendly MERN stack project for finding nearby parking spots with sup
 ### 2. Frontend
 
 1. Open terminal in `frontend`.
-2. Copy `.env.example` to `.env` and set `REACT_APP_MAPBOX_TOKEN`.
+2. Copy `.env.example` to `.env` and set `REACT_APP_GOOGLE_MAPS_KEY`.
 3. Install dependencies:
    ```powershell
    cd frontend
@@ -55,4 +57,4 @@ A beginner-friendly MERN stack project for finding nearby parking spots with sup
 
 - The frontend uses `proxy` to forward API requests to backend.
 - Real-time updates use Socket.io and refresh parking availability instantly.
-- Replace the Mapbox token in `frontend/.env` to enable map view.
+- Set `REACT_APP_GOOGLE_MAPS_KEY` in `frontend/.env` to enable the Google Maps view.
